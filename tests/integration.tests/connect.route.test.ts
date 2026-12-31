@@ -79,7 +79,7 @@ describe("POST /api/accounts/connect", () => {
 
         mockedGetCurrentUser.mockResolvedValue({
             id: testUserId,
-        } as any);
+        } as Awaited<ReturnType<typeof getCurrentUser>>);
 
         const bankResult = await pool.query(
             `
@@ -170,7 +170,7 @@ describe("POST /api/accounts/connect", () => {
     });
 
     test("returns 409 when the user already has an account with the bank", async () => {
-      
+
         const userResult = await pool.query(
             `
         INSERT INTO users (
@@ -204,7 +204,7 @@ describe("POST /api/accounts/connect", () => {
 
         mockedGetCurrentUser.mockResolvedValue({
             id: testUserId,
-        } as any);
+        } as Awaited<ReturnType<typeof getCurrentUser>>);
 
         const bankResult = await pool.query(
             `

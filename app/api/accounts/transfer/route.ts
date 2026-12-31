@@ -199,7 +199,7 @@ export async function POST(request: NextRequest) {
         );
 
         try {
-            const transactionResult = await client.query(
+            await client.query(
                 `
               INSERT INTO transactions (
                 sender_account_id,
@@ -218,8 +218,11 @@ export async function POST(request: NextRequest) {
                     idempotencyKey
                 ]
             );
-        } catch (error: any) {
-            if (error.code === "23505") {
+        } catch (error: unknown) {
+            if (typeof error === "object" &&
+                error !== null &&
+                "code" in error &&
+                error.code === "23505") {
                 await client.query("ROLLBACK");
 
                 return NextResponse.json(

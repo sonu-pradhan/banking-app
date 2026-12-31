@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi, type Mock } from "vitest";
 
 import { getTransactions } from "@/lib/transaction.action";
 import pool from "../lib/db";
@@ -9,14 +9,19 @@ vi.mock("../lib/db", () => ({
     },
 }));
 
-const mockedQuery = vi.mocked(pool.query);
+const mockedQuery = pool.query as unknown as Mock<
+    (query: string, values?: unknown[]) => Promise<{
+        rows: unknown[];
+        rowCount: number;
+    }>
+>;
 
 describe("getTransactions", () => {
     test("returns empty results when user has no accounts", async () => {
         mockedQuery.mockResolvedValueOnce({
             rows: [],
             rowCount: 0,
-        } as any);
+        });
 
         const result = await getTransactions("user-123");
 
@@ -41,11 +46,11 @@ describe("getTransactions", () => {
                     },
                 ],
                 rowCount: 1,
-            } as any)
+            })
             .mockResolvedValueOnce({
                 rows: [{ count: 1 }],
                 rowCount: 1,
-            } as any)
+            })
             .mockResolvedValueOnce({
                 rows: [
                     {
@@ -66,7 +71,7 @@ describe("getTransactions", () => {
                     },
                 ],
                 rowCount: 1,
-            } as any);
+            });
 
         const result = await getTransactions("user-123");
 
@@ -99,11 +104,11 @@ describe("getTransactions", () => {
                     },
                 ],
                 rowCount: 1,
-            } as any)
+            })
             .mockResolvedValueOnce({
                 rows: [{ count: 1 }],
                 rowCount: 1,
-            } as any)
+            })
             .mockResolvedValueOnce({
                 rows: [
                     {
@@ -124,7 +129,7 @@ describe("getTransactions", () => {
                     },
                 ],
                 rowCount: 1,
-            } as any);
+            });
 
         const result = await getTransactions("user-123");
 
@@ -153,7 +158,7 @@ describe("getTransactions", () => {
                 },
             ],
             rowCount: 1,
-        } as any);
+        });
 
         await expect(
             getTransactions("user-123", "999")

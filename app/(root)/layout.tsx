@@ -3,9 +3,9 @@ import Sidebar from "@/components/Sidebar";
 import { getCurrentUser } from "@/lib/user.action";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-
+export default async function RootLayout({ children }: { children: ReactNode }) {
   const loggedIn = await getCurrentUser();
   if (!loggedIn) {
     redirect("/sign-in");

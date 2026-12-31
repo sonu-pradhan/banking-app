@@ -2,6 +2,7 @@ import { Inter, IBM_Plex_Serif } from "next/font/google";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toast";
+import type { ReactNode } from "react";
 
 const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
 const ibmPlexSerif = IBM_Plex_Serif({
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description: "Modern Banking Platform",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"

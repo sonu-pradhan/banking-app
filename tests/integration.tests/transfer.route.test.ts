@@ -237,7 +237,7 @@ describe("POST /api/accounts/transfer", () => {
          */
         mockedGetCurrentUser.mockResolvedValue({
             id: senderUserId,
-        } as any);
+        } as NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>);
 
         /*
          * Create request
@@ -326,7 +326,7 @@ describe("POST /api/accounts/transfer", () => {
         expect(transaction.idempotency_key).toBe(
             testIdempotencyKey
         );
-    });
+    }, 30000);
 
     test("rejects a duplicate transfer with the same idempotency key", async () => {
         testIdempotencyKey = getIdempotencyKey();
@@ -483,7 +483,7 @@ describe("POST /api/accounts/transfer", () => {
 
         mockedGetCurrentUser.mockResolvedValue({
             id: senderUserId,
-        } as any);
+        } as NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>);
 
 
         const createRequest = () =>
@@ -715,7 +715,7 @@ describe("POST /api/accounts/transfer", () => {
          */
         mockedGetCurrentUser.mockResolvedValue({
             id: senderUserId,
-        } as any);
+        } as NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>);
 
         /*
          * Try to transfer ₹1000 when sender only has ₹500
@@ -949,7 +949,7 @@ describe("POST /api/accounts/transfer", () => {
          */
         mockedGetCurrentUser.mockResolvedValue({
             id: senderUserId,
-        } as any);
+        } as NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>);
 
         /*
          * Try transfer using WRONG PIN

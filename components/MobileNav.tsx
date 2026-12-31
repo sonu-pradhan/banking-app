@@ -8,21 +8,21 @@ import Link from "next/link"
 import { sidebarLinks } from "@/constants"
 import { cn } from "@/lib/utils"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { toast } from "./ui/toast"
 
 const MobileNav = ({ user }: { user: User }) => {
 
     const [open, setOpen] = useState(false);
-
-
     const pathname = usePathname();
-
     const router = useRouter();
 
-    useEffect(() => {
+    const [previousPathname, setPreviousPathname] = useState(pathname);
+
+    if (previousPathname !== pathname) {
+        setPreviousPathname(pathname);
         setOpen(false);
-    }, [pathname]);
+    }
 
     const handleLogout = async () => {
         try {

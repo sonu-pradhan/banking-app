@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi, type Mock } from "vitest";
 
 import { setPrimaryAccount } from "../lib/account.action";
 import pool from "../lib/db";
@@ -24,7 +24,12 @@ vi.mock("next/cache", async () => {
     };
 });
 
-const mockedQuery = vi.mocked(pool.query);
+const mockedQuery = pool.query as unknown as Mock<
+    (query: string, values?: unknown[]) => Promise<{
+        rowCount: number;
+        rows: { id: string }[];
+    }>
+>;
 const mockedGetCurrentUser = vi.mocked(getCurrentUser);
 const mockedRevalidatePath = vi.mocked(revalidatePath);
 
@@ -39,12 +44,12 @@ test("throws when user is not authenticated", async () => {
 test("throws when account does not belong to the user", async () => {
     mockedGetCurrentUser.mockResolvedValue({
         id: "user-123",
-    } as any);
+    } as NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>);
 
     mockedQuery.mockResolvedValueOnce({
         rowCount: 0,
         rows: [],
-    } as any);
+    });
 
     await expect(
         setPrimaryAccount("account-123", new FormData())
@@ -54,17 +59,17 @@ test("throws when account does not belong to the user", async () => {
 test("sets the account as primary", async () => {
     mockedGetCurrentUser.mockResolvedValue({
         id: "user-123",
-    } as any);
+    } as NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>);
 
     mockedQuery
         .mockResolvedValueOnce({
             rowCount: 1,
             rows: [{ id: "account-123" }],
-        } as any)
+        })
         .mockResolvedValueOnce({
             rowCount: 1,
             rows: [],
-        } as any);
+        });
 
     await setPrimaryAccount("account-123", new FormData());
 
