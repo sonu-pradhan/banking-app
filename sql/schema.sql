@@ -213,3 +213,27 @@ CREATE TABLE transactions (
 
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE crypto_holdings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  currency VARCHAR(8) NOT NULL CHECK (currency IN ('INR', 'USDT')),
+  btc_quantity NUMERIC(18, 8) NOT NULL DEFAULT 0 CHECK (btc_quantity >= 0),
+  avg_buy_price NUMERIC(18, 4) NOT NULL DEFAULT 0 CHECK (avg_buy_price >= 0),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, currency)
+);
+
+CREATE TABLE crypto_orders (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  side VARCHAR(4) NOT NULL CHECK (side IN ('BUY', 'SELL')),
+  currency VARCHAR(8) NOT NULL CHECK (currency IN ('INR', 'USDT')),
+  btc_quantity NUMERIC(18, 8) NOT NULL CHECK (btc_quantity > 0),
+  price_per_btc NUMERIC(18, 4) NOT NULL CHECK (price_per_btc > 0),
+  total_amount NUMERIC(18, 4) NOT NULL CHECK (total_amount > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_crypto_orders_user_created
+  ON crypto_orders (user_id, created_at DESC);
